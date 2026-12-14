@@ -1,0 +1,587 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09091b">
+<title>COIN HUNTER X</title>
+
+<style>
+*{box-sizing:border-box}
+html{touch-action:manipulation}
+body{
+ margin:0;background:#09091b;color:white;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+ min-height:100dvh;
+ user-select:none;
+ -webkit-user-select:none;
+ -webkit-tap-highlight-color:transparent;
+}
+header{
+ text-align:center;padding:22px 12px;
+ background:linear-gradient(120deg,#100b35,#172b68,#310c50);
+ border-bottom:2px solid #a34bff;
+}
+header h1{
+ margin:0;font-size:clamp(25px,5vw,44px);
+ color:#ffd34d;text-shadow:0 0 15px #ff9d00;
+ letter-spacing:2px
+}
+header p{color:#d8caff;margin:8px 0 0;font-weight:bold}
+.container{max-width:1100px;margin:auto;padding:14px}
+.wallet,.stats{display:grid;gap:10px;margin-bottom:14px}
+.wallet{grid-template-columns:repeat(3,1fr)}
+.stats{grid-template-columns:repeat(4,1fr)}
+.wallet-card,.panel,.stat{
+ background:#17172b;border:1px solid #39365f;
+ border-radius:13px;padding:13px
+}
+.wallet-card{text-align:center}
+.wallet-card small,.stat span{color:#aaa}
+.wallet-card strong{
+ display:block;color:#ffcf4b;font-size:23px;margin-top:6px
+}
+.stat{text-align:center}
+.stat span{display:block;font-size:12px}
+.stat b{font-size:22px;color:#70c8ff}
+.game-area{
+ position:relative;overflow:hidden;
+ height:390px;min-height:300px;
+ border:2px solid #8648e8;border-radius:16px;
+ background:radial-gradient(circle,#28204b,#09091b 75%);
+ touch-action:manipulation;
+}
+.item{
+ position:absolute;border:0;background:transparent;
+ font-size:clamp(34px,7vw,44px);
+ cursor:pointer;user-select:none;
+ -webkit-user-select:none;
+ padding:5px;min-width:52px;min-height:52px;
+ display:grid;place-items:center;
+}
+.boss{
+ position:absolute;font-size:75px;cursor:pointer;
+ border:2px solid #ff334e;border-radius:20px;
+ background:#35101a;padding:10px;
+ box-shadow:0 0 25px #ff334e;
+ min-width:90px;min-height:90px;
+}
+.boss-label{
+ position:absolute;top:8px;left:50%;
+ transform:translateX(-50%);
+ color:#ff6679;font-weight:bold;text-align:center
+}
+.progress-wrap{
+ background:#30303a;height:10px;
+ border-radius:20px;margin:12px 0;overflow:hidden
+}
+.progress{
+ height:100%;width:0;
+ background:linear-gradient(90deg,#a83cff,#ffd34d);
+ transition:.2s
+}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+button{
+ background:linear-gradient(120deg,#7438d5,#bd36bb);
+ color:white;border:0;border-radius:9px;
+ padding:12px 16px;font-weight:bold;
+ cursor:pointer;min-height:48px;
+ touch-action:manipulation;
+}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.secondary{background:#30303c}
+.gold{background:linear-gradient(120deg,#a96b13,#e5ae29)}
+.section-title{color:#d7a2ff;margin:0 0 12px}
+.lower-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:14px;margin-top:16px
+}
+.shop-item,.achievement{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:10px;
+ padding:10px 0;border-bottom:1px solid #30303b
+}
+.shop-item:last-child,.achievement:last-child{border:0}
+.shop-item small,.achievement small{
+ display:block;color:#aaa;margin-top:4px
+}
+.shop-item button{white-space:nowrap}
+.muted{color:#aaa;font-size:13px}
+#message{
+ min-height:25px;color:#ffcf4b;
+ text-align:center;margin-top:10px
+}
+.modal{
+ display:none;position:fixed;inset:0;
+ background:#000c;align-items:center;
+ justify-content:center;padding:15px;z-index:10
+}
+.modal-box{
+ background:#191922;border:1px solid #a34bff;
+ border-radius:16px;padding:25px;text-align:center;
+ max-width:390px;width:100%
+}
+.modal-box h2{color:#ffcf4b;margin-top:0}
+.modal-box p{color:#ddd;line-height:1.5}
+.modal-box button{margin:5px}
+footer{text-align:center;color:#777;padding:20px;font-size:12px}
+
+@media(max-width:650px){
+ header{padding:17px 8px}
+ header h1{font-size:27px}
+ .container{padding:10px}
+ .wallet{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .stats{grid-template-columns:repeat(2,1fr);gap:7px}
+ .wallet-card{padding:10px 4px}
+ .wallet-card small{font-size:10px}
+ .wallet-card strong{font-size:19px}
+ .stat{padding:11px 5px}
+ .stat b{font-size:20px}
+ .game-area{height:55vh;height:55dvh;min-height:300px;max-height:500px}
+ .lower-grid{grid-template-columns:1fr}
+ .controls button{flex:1 1 42%;font-size:13px;padding:12px 8px}
+ .panel{padding:12px}
+ .shop-item button{min-width:85px}
+}
+@media(max-width:360px){
+ .wallet-card strong{font-size:17px}
+ header h1{font-size:23px}
+ .controls button{font-size:12px}
+}
+body.fullscreen .container{max-width:100%}
+body.fullscreen header{padding:10px}
+body.fullscreen .game-area{height:65vh;height:65dvh}
+</style>
+</head>
+
+<body>
+<header>
+ <h1>🪙 COIN HUNTER X</h1>
+ <p>⚡ Catch • Collect • Conquer ⚡</p>
+</header>
+
+<main class="container">
+ <section class="wallet">
+  <div class="wallet-card"><small>🪙 COIN WALLET</small><strong id="coins">0</strong></div>
+  <div class="wallet-card"><small>🏆 HIGH SCORE</small><strong id="highScore">0</strong></div>
+  <div class="wallet-card"><small>🎁 DAILY BONUS</small><strong id="dailyStatus">Ready</strong></div>
+ </section>
+
+ <section class="stats">
+  <div class="stat"><span>STAGE</span><b id="stage">1</b></div>
+  <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+  <div class="stat"><span>TIME</span><b id="time">30</b></div>
+  <div class="stat"><span>LIVES</span><b id="lives">❤️❤️❤️</b></div>
+ </section>
+
+ <div class="panel">
+  <div style="display:flex;justify-content:space-between;gap:10px">
+   <b id="targetText">Target: 10</b>
+   <span class="muted" id="powerText">No active power</span>
+  </div>
+  <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+
+  <div class="game-area" id="gameArea">
+   <div class="muted" style="text-align:center;padding-top:130px">
+    🪙 Welcome to COIN HUNTER X!<br><br>
+    Tap START GAME to begin.
+   </div>
+  </div>
+
+  <div id="message">Ready for the challenge?</div>
+
+  <div class="controls">
+   <button id="startBtn" onclick="startGame()">▶ START GAME</button>
+   <button class="secondary" onclick="toggleFullscreen()" id="fullBtn">⛶ Full Screen</button>
+   <button class="secondary" onclick="toggleSound()" id="soundBtn">🔊 Sound ON</button>
+   <button class="secondary" onclick="useShield()">🛡️ Shield</button>
+  </div>
+ </div>
+
+ <div class="lower-grid">
+  <section class="panel">
+   <h3 class="section-title">🎁 Daily Bonus</h3>
+   <p class="muted">Collect your free daily virtual coin reward.</p>
+   <button class="gold" id="dailyBtn" onclick="claimDaily()">Claim Daily Bonus</button>
+   <p class="muted" id="dailyMessage">Available once per day.</p>
+  </section>
+
+  <section class="panel">
+   <h3 class="section-title">🎡 Lucky Reward Spin</h3>
+   <p class="muted">Free random in-game reward after completing a stage.</p>
+   <h2 id="spinResult">🎁 ?</h2>
+   <button id="spinBtn" onclick="spinReward()" disabled>Spin Reward</button>
+  </section>
+
+  <section class="panel">
+   <h3 class="section-title">🛒 Coin Shop</h3>
+   <p class="muted">Unlock items using virtual coins.</p>
+   <div id="shopList"></div>
+  </section>
+
+  <section class="panel">
+   <h3 class="section-title">🥇 Achievements</h3>
+   <p class="muted">Complete milestones to earn bonus coins.</p>
+   <div id="achievementList"></div>
+  </section>
+ </div>
+</main>
+
+<div class="modal" id="modal">
+ <div class="modal-box">
+  <h2 id="modalTitle">Stage Complete!</h2>
+  <p id="modalText"></p>
+  <div id="modalButtons"></div>
+ </div>
+</div>
+
+<footer>
+ COIN HUNTER X © 2026 • Catch • Collect • Conquer<br>
+Virtual game coins have no cash value.
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+
+const defaultData={
+ coins:0,highScore:0,unlocked:[],selectedEmoji:"😀",
+ selectedBg:"default",totalCaught:0,totalBosses:0,
+ completedStages:0,claimedAchievements:[],lastDaily:""
+};
+
+let saved={};
+try{saved=JSON.parse(localStorage.getItem("coinHunterX")||"{}")}catch(e){}
+let data={...defaultData,...saved};
+
+let stage=1,score=0,time=30,lives=3,target=10;
+let running=false,shield=false,doubleScore=false;
+let timer=null,spawner=null,powerTimer=null;
+let bossHits=0,bossActive=false;
+let soundOn=true,spinAvailable=false,spinning=false;
+let audioContext=null;
+
+const shopItems=[
+ {id:"cool",name:"Cool Emoji",emoji:"😎",price:100,type:"emoji"},
+ {id:"robot",name:"Robot Emoji",emoji:"🤖",price:150,type:"emoji"},
+ {id:"alien",name:"Alien Emoji",emoji:"👽",price:200,type:"emoji"},
+ {id:"neon",name:"Neon Background",emoji:"🌌",price:150,type:"bg"},
+ {id:"fire",name:"Fire Background",emoji:"🔥",price:200,type:"bg"}
+];
+
+const achievements=[
+ {id:"catch10",name:"First Hunter",desc:"Catch 10 emojis",reward:25,check:()=>data.totalCaught>=10},
+ {id:"catch50",name:"Emoji Master",desc:"Catch 50 emojis",reward:50,check:()=>data.totalCaught>=50},
+ {id:"boss1",name:"Boss Fighter",desc:"Defeat 1 boss",reward:50,check:()=>data.totalBosses>=1},
+ {id:"stage5",name:"Stage Explorer",desc:"Complete 5 stages",reward:75,check:()=>data.completedStages>=5},
+ {id:"stage10",name:"Pro Hunter",desc:"Complete 10 stages",reward:150,check:()=>data.completedStages>=10}
+];
+
+function save(){localStorage.setItem("coinHunterX",JSON.stringify(data))}
+function updateWallet(){
+ $("coins").textContent=data.coins;
+ $("highScore").textContent=data.highScore;
+}
+function updateStats(){
+ $("stage").textContent=stage;
+ $("score").textContent=score;
+ $("time").textContent=time;
+ $("lives").textContent="❤️".repeat(Math.max(0,lives))+"🖤".repeat(3-Math.max(0,lives));
+ $("targetText").textContent="Target: "+target;
+ $("progress").style.width=Math.min(100,score/target*100)+"%";
+ const powers=[];
+ if(shield)powers.push("🛡️ Shield");
+ if(doubleScore)powers.push("⚡ Double Score");
+ $("powerText").textContent=powers.join(" | ")||"No active power";
+ updateWallet();
+}
+function message(t){$("message").textContent=t}
+
+function playSound(freq=500,duration=.08){
+ if(!soundOn)return;
+ try{
+  audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();
+  const osc=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+  osc.connect(gain);gain.connect(audioContext.destination);
+  osc.frequency.value=freq;gain.gain.value=.07;osc.start();
+  gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);
+  osc.stop(audioContext.currentTime+duration);
+ }catch(e){}
+}
+function toggleSound(){
+ soundOn=!soundOn;
+ $("soundBtn").textContent=soundOn?"🔊 Sound ON":"🔇 Sound OFF";
+}
+
+async function toggleFullscreen(){
+ try{
+  if(!document.fullscreenElement){
+   await document.documentElement.requestFullscreen();
+   document.body.classList.add("fullscreen");
+   $("fullBtn").textContent="⛶ Exit Full Screen";
+  }else{
+   await document.exitFullscreen();
+  }
+ }catch(e){
+  message("Fullscreen is not supported in this browser.");
+ }
+}
+document.addEventListener("fullscreenchange",()=>{
+ const active=!!document.fullscreenElement;
+ document.body.classList.toggle("fullscreen",active);
+ $("fullBtn").textContent=active?"⛶ Exit Full Screen":"⛶ Full Screen";
+});
+
+function startGame(){
+ if(running)return;
+ clearInterval(timer);clearInterval(spawner);
+ running=true;score=0;time=30;lives=3;
+ target=10+(stage-1)*5;
+ bossHits=0;bossActive=false;shield=false;doubleScore=false;
+ $("gameArea").innerHTML="";
+ $("startBtn").disabled=true;
+ $("spinBtn").disabled=true;
+ $("spinResult").textContent="🎁 ?";
+ message(stage%5===0?"👹 BOSS CHALLENGE!":"Tap emojis and avoid bombs!");
+ updateStats();
+ if(stage%5===0)spawnBoss();
+ spawner=setInterval(spawnItem,Math.max(420,950-stage*35));
+ timer=setInterval(()=>{
+  time--;updateStats();
+  if(time<=0)endGame("⏰ Time's up!");
+ },1000);
+}
+function randomPosition(){
+ const area=$("gameArea");
+ return {
+  x:Math.random()*Math.max(10,area.clientWidth-65),
+  y:Math.random()*Math.max(10,area.clientHeight-65)
+ };
+}
+function spawnItem(){
+ if(!running)return;
+ const r=Math.random();
+ const type=r<.12?"bomb":r<.20?"box":"emoji";
+ const item=document.createElement("button");
+ item.className="item";
+ const pos=randomPosition();
+ item.style.left=pos.x+"px";item.style.top=pos.y+"px";
+ if(type==="bomb"){
+  item.textContent="💣";
+  item.onclick=()=>{item.remove();hitBomb()};
+ }else if(type==="box"){
+  item.textContent="🎁";
+  item.onclick=()=>{item.remove();openMysteryBox()};
+ }else{
+  item.textContent=data.selectedEmoji;
+  item.onclick=()=>{item.remove();catchEmoji()};
+ }
+ $("gameArea").appendChild(item);
+ setTimeout(()=>item.remove(),1800);
+}
+function catchEmoji(){
+ if(!running)return;
+ score+=doubleScore?2:1;
+ data.coins+=2;data.totalCaught++;
+ playSound(650);checkAchievements();updateStats();
+ if(score>=target)completeStage();
+}
+function hitBomb(){
+ if(!running)return;
+ playSound(120,.2);
+ if(shield){shield=false;message("🛡️ Shield saved you!")}
+ else{lives--;message("💥 Bomb! One life lost.")}
+ updateStats();
+ if(lives<=0)endGame("No lives left!");
+}
+function openMysteryBox(){
+ if(!running)return;
+ const reward=Math.floor(Math.random()*41)+10;
+ data.coins+=reward;score+=2;
+ message("🎁 Mystery Box: +"+reward+" coins and +2 score!");
+ playSound(800);updateStats();save();
+ if(score>=target)completeStage();
+}
+function spawnBoss(){
+ bossActive=true;
+ const boss=document.createElement("button");
+ boss.className="boss";boss.textContent="👹";
+ boss.style.left="50%";boss.style.top="50%";
+ boss.style.transform="translate(-50%,-50%)";
+ const label=document.createElement("div");
+ label.className="boss-label";label.id="bossLabel";
+ label.textContent="BOSS: 5 HITS";
+ $("gameArea").append(label,boss);
+ boss.onclick=()=>{
+  if(!running||!bossActive)return;
+  bossHits++;playSound(350+bossHits*100);
+  $("bossLabel").textContent="BOSS: "+(5-bossHits)+" HITS";
+  if(bossHits>=5){
+   bossActive=false;boss.remove();label.remove();
+   score+=10;data.coins+=100;data.totalBosses++;
+   message("👹 BOSS DEFEATED! +100 coins!");
+   checkAchievements();updateStats();
+   if(score>=target)completeStage();
+  }
+ };
+}
+function activateDouble(){
+ doubleScore=true;message("⚡ Double Score for 5 seconds!");
+ clearTimeout(powerTimer);
+ powerTimer=setTimeout(()=>{doubleScore=false;updateStats()},5000);
+ updateStats();
+}
+function useShield(){
+ if(!running){message("Start the game first!");return}
+ if(shield){message("Shield is already active!");return}
+ shield=true;message("🛡️ Magic Shield activated!");updateStats();
+}
+function completeStage(){
+ if(!running)return;
+ running=false;clearInterval(timer);clearInterval(spawner);
+ $("startBtn").disabled=false;
+ $("gameArea").innerHTML='<div style="text-align:center;padding-top:125px;font-size:40px">🏆 🎉 🏆<p style="font-size:20px">STAGE COMPLETE!</p></div>';
+ data.coins+=50;data.completedStages++;
+ if(score>data.highScore)data.highScore=score;
+ spinAvailable=true;$("spinBtn").disabled=false;
+ checkAchievements();updateStats();save();renderAchievements();
+ showModal("🏆 Stage Complete!","You earned 50 coins! Spin for a free in-game bonus.",[
+  {text:"🎡 Spin Reward",fn:()=>{closeModal();spinReward()}},
+  {text:"Next Stage ➜",fn:()=>{closeModal();nextStage()}}
+ ]);
+}
+function endGame(reason){
+ if(!running)return;
+ running=false;clearInterval(timer);clearInterval(spawner);
+ $("startBtn").disabled=false;
+ $("gameArea").innerHTML='<div style="text-align:center;padding-top:125px;font-size:32px">🎮 GAME OVER</div>';
+ if(score>data.highScore)data.highScore=score;
+ updateStats();save();
+ showModal("Game Over",reason+"<br>Your score: "+score,[
+  {text:"Play Again",fn:()=>{closeModal();startGame()}},
+  {text:"Close",fn:closeModal}
+ ]);
+}
+function nextStage(){stage++;startGame()}
+function showModal(title,text,buttons){
+ $("modalTitle").textContent=title;
+ $("modalText").innerHTML=text;
+ const box=$("modalButtons");box.innerHTML="";
+ buttons.forEach(b=>{
+  const btn=document.createElement("button");
+  btn.textContent=b.text;btn.onclick=b.fn;box.appendChild(btn);
+ });
+ $("modal").style.display="flex";
+}
+function closeModal(){$("modal").style.display="none"}
+
+function spinReward(){
+ if(!spinAvailable||spinning)return;
+ spinning=true;spinAvailable=false;$("spinBtn").disabled=true;
+ $("spinResult").textContent="✨ Spinning...";
+ const rewards=[
+  {name:"+30 Coins",run:()=>data.coins+=30},
+  {name:"+1 Life",run:()=>lives=Math.min(3,lives+1)},
+  {name:"Magic Shield",run:()=>shield=true},
+  {name:"Double Score",run:activateDouble},
+  {name:"+20 Coins",run:()=>data.coins+=20},
+  {name:"+5 Seconds",run:()=>time+=5}
+ ];
+ const reward=rewards[Math.floor(Math.random()*rewards.length)];
+ setTimeout(()=>{
+  reward.run();
+  $("spinResult").textContent="🎉 "+reward.name;
+  message("Lucky Reward: "+reward.name);
+  spinning=false;updateStats();save();
+ },1200);
+}
+function claimDaily(){
+ const today=new Date().toLocaleDateString();
+ if(data.lastDaily===today){
+  $("dailyMessage").textContent="You already claimed today's bonus.";return;
+ }
+ data.lastDaily=today;data.coins+=25;
+ $("dailyMessage").textContent="🎉 You received 25 virtual coins!";
+ $("dailyStatus").textContent="Claimed";$("dailyBtn").disabled=true;
+ updateWallet();save();
+}
+function updateDaily(){
+ const claimed=data.lastDaily===new Date().toLocaleDateString();
+ $("dailyBtn").disabled=claimed;
+ $("dailyStatus").textContent=claimed?"Claimed":"Ready";
+ $("dailyMessage").textContent=claimed?"Today's bonus already claimed.":"Available now: +25 coins";
+}
+function buyItem(item){
+ if(data.unlocked.includes(item.id)){
+  if(item.type==="emoji")data.selectedEmoji=item.emoji;
+  else data.selectedBg=item.id;
+  applyBackground();renderShop();message(item.name+" selected!");save();return;
+ }
+ if(data.coins<item.price){message("Not enough coins! Catch more emojis.");return}
+ data.coins-=item.price;data.unlocked.push(item.id);
+ if(item.type==="emoji")data.selectedEmoji=item.emoji;
+ else data.selectedBg=item.id;
+ applyBackground();updateWallet();renderShop();save();
+ message(item.name+" unlocked!");
+}
+function applyBackground(){
+ const backgrounds={
+  default:"radial-gradient(circle,#28204b,#09091b 75%)",
+  neon:"radial-gradient(circle,#162d45,#080c18)",
+  fire:"radial-gradient(circle,#58251a,#16090b)"
+ };
+ $("gameArea").style.background=backgrounds[data.selectedBg]||backgrounds.default;
+}
+function renderShop(){
+ $("shopList").innerHTML="";
+ shopItems.forEach(item=>{
+  const owned=data.unlocked.includes(item.id);
+  const selected=item.type==="emoji"?data.selectedEmoji===item.emoji:data.selectedBg===item.id;
+  const div=document.createElement("div");div.className="shop-item";
+  const info=document.createElement("div");
+  const name=document.createElement("b");name.textContent=item.emoji+" "+item.name;
+  const small=document.createElement("small");small.textContent=owned?"Unlocked":item.price+" coins";
+  info.append(name,small);
+  const btn=document.createElement("button");
+  btn.className=owned?"secondary":"gold";
+  btn.textContent=selected?"Selected":owned?"Select":"Unlock";
+  btn.disabled=selected;btn.onclick=()=>buyItem(item);
+  div.append(info,btn);$("shopList").append(div);
+ });
+}
+function checkAchievements(){
+ achievements.forEach(a=>{
+  if(!data.claimedAchievements.includes(a.id)&&a.check()){
+   data.claimedAchievements.push(a.id);data.coins+=a.reward;
+   message("🏅 "+a.name+" unlocked! +"+a.reward+" coins");
+  }
+ });
+ save();renderAchievements();
+}
+function renderAchievements(){
+ $("achievementList").innerHTML="";
+ achievements.forEach(a=>{
+  const done=data.claimedAchievements.includes(a.id);
+  const div=document.createElement("div");
+  div.className="achievement";
+  const info=document.createElement("div");
+  const name=document.createElement("b");
+  name.textContent=(done?"✅ ":"🔒 ")+a.name;
+  const small=document.createElement("small");small.textContent=a.desc;
+  info.append(name,small);
+  const reward=document.createElement("b");
+  reward.textContent=done?"Done":"+"+a.reward+" 🪙";
+  div.append(info,reward);$("achievementList").append(div);
+ });
+}
+function init(){
+ updateStats();updateDaily();renderShop();
+ renderAchievements();applyBackground();
+}
+init();
+</script>
+</body>
+</html>
